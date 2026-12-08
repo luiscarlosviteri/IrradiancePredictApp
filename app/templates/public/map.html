@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ dep.title }} · {{ APP_NAME }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body class="public-body">
+<header class="public-header">
+  <a href="{{ url_for('projects.index') }}"><img src="{{ url_for('static', filename='img/logo-unir-blanco.svg') }}" alt="UNIR - La Universidad en Internet"></a>
+  <span class="title text-truncate">{{ dep.title }}</span>
+</header>
+<div id="public-map" class="public-map"></div>
+<aside class="public-panel card shadow-sm">
+  <div class="card-body">
+    <h1 class="h5 mb-1">{{ dep.title }}</h1>
+    <p class="small text-muted mb-2">{{ dep.description or '' }}</p>
+    <div class="legend-bar" id="legend-bar" data-legend='{{ legend|tojson }}'></div>
+    <div class="d-flex justify-content-between small mb-2"><span>{{ '%.3g' % dep.vmin if dep.vmin is not none }}</span><span>{{ dep.units }}</span><span>{{ '%.3g' % dep.vmax if dep.vmax is not none }}</span></div>
+    <label class="form-label small mb-0" for="opacity">Opacidad</label>
+    <input type="range" class="form-range" id="opacity" min="0" max="1" step="0.05" value="0.8">
+    <div class="d-grid gap-1 mt-2">
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('public.download', slug=dep.slug, fmt='png') }}"><i class="fa-solid fa-image me-1"></i>PNG</a>
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('public.download', slug=dep.slug, fmt='tif3857') }}"><i class="fa-solid fa-file-image me-1"></i>GeoTIFF EPSG:3857</a>
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('public.download', slug=dep.slug, fmt='tif4326') }}"><i class="fa-solid fa-file-image me-1"></i>GeoTIFF EPSG:4326</a>
+      <a class="btn btn-sm btn-primary" href="{{ url_for('public.download', slug=dep.slug, fmt='kmz') }}"><i class="fa-solid fa-earth-americas me-1"></i>KMZ (Google Earth)</a>
+    </div>
+  </div>
+</aside>
+<footer class="public-footer"><span>© UNIR - Universidad Internacional de La Rioja</span><span>· {{ APP_NAME }}</span></footer>
+<script>
+  window.PUBLIC = {
+    slug: {{ dep.slug|tojson }},
+    mapsKey: {{ GOOGLE_MAPS_API_KEY|tojson }},
+    bounds: {{ dep.bounds_4326|tojson }},
+    overlay: {{ url_for('public.overlay', slug=dep.slug)|tojson }},
+    geojson: {{ url_for('public.geojson', slug=dep.slug)|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/page_public.js') }}"></script>
+</body>
+</html>

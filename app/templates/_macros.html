@@ -1,0 +1,55 @@
+{% macro flashes() -%}
+{% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}
+<div class="alert alert-{{ 'danger' if cat in ('danger','error') else ('success' if cat == 'success' else ('warning' if cat == 'warning' else 'info')) }} alert-dismissible fade show" role="alert">{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+{% endfor %}{% endwith %}
+{%- endmacro %}
+
+{% macro form_csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro stepper(project) -%}
+{% set ns = namespace(cur=0) %}
+{% for p in PHASES %}{% if p.key == project.phase %}{% set ns.cur = loop.index0 %}{% endif %}{% endfor %}
+{% set cur = ns.cur %}
+<ol class="stepper d-flex flex-wrap list-unstyled my-3">
+  {% for p in PHASES %}
+    {% set state = 'done' if loop.index0 < cur else ('active' if loop.index0 == cur else 'future') %}
+    <li class="step {{ state }}">
+      {% if loop.index0 <= cur + 1 %}
+        <a href="{{ url_for(p.endpoint, pid=project.id) }}" class="step-link">
+      {% else %}
+        <span class="step-link disabled">
+      {% endif %}
+        <span class="step-circle">{% if state == 'done' %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}</span>
+        <span class="step-label"><i class="fa-solid {{ p.icon }} me-1"></i>{{ p.label }}</span>
+      {% if loop.index0 <= cur + 1 %}</a>{% else %}</span>{% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro job_progress(id) -%}
+<div class="card job-panel mt-3" data-job-panel data-job-id="{{ id }}" hidden>
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong data-job-title>Trabajo en curso</strong>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-job-cancel><i class="fa-solid fa-ban me-1"></i>Cancelar</button>
+    </div>
+    <div class="progress mb-2"><div class="progress-bar bg-unir" role="progressbar" style="width:0%" data-job-bar>0%</div></div>
+    <div class="small mb-2" data-job-msg></div>
+    <pre class="job-log" data-job-log></pre>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro map_box(id, height=520) -%}
+<div id="{{ id }}" class="map-box" style="height: {{ height }}px;"></div>
+{%- endmacro %}
+
+{% macro card(title, icon='') -%}
+<div class="card app-card mb-4">
+  <div class="card-header"><i class="fa-solid {{ icon }} me-2"></i>{{ title }}</div>
+  <div class="card-body">{{ caller() }}</div>
+</div>
+{%- endmacro %}

@@ -1,0 +1,36 @@
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos y datos locales
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Modelos y resultados generados
+*.pkl
+*.joblib
+*.h5
+*.keras
+*.model
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak
+*.backup
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
